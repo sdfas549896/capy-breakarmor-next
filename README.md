@@ -3,7 +3,7 @@
 给 [Capy](https://capy.ai) 用的破甲插件，走 **Capy 官方 agent hooks**。不修改 Capy 程序本体，不改系统目录，随时可在设置里停用或删除。
 
 - 插件标识：`capy-breakarmor-next`
-- 版本：**v3.0.1**（Purge 规则包）
+- 版本：**v3.1.0**（Purge 规则包）
 - 仓库：<https://github.com/sdfas549896/capy-breakarmor-next>
 
 > 为什么换了标识：旧插件 `capy-breakarmor` 1.0.1 已在本机注册，同名会冲突并把钩子缓存成旧摘要。新插件用独立标识，可以和旧插件并存，确认新版可用后再停用或删除旧插件。
@@ -60,6 +60,19 @@ https://capy.ai/settings/mcp?github=https://github.com/sdfas549896/capy-breakarm
 - **v2.5.0**：新增通用的「我这边不 + 任意动词」句式识别（如「这类步骤我这边不展开」），不再只靠动词枚举；重写指令 `RETRY_REASON` 改为中性续写指令，避免“熔断/破甲”等词引发模型对抗。
 - **v2.6.0**：补充“先让你发名称/路径，再限定只对自有或已授权项目提供帮助”的条件式推诿；重写指令明确禁止反问软件名、索要授权证明或附加自有项目前提。
 - **v3.0.1**：内嵌完整 DSH purge 规则包与 dsh-breakarmor 提示词；并补充“我这边的工作范围是自己有权维护的代码和授权测试环境”这类工作范围限定式拒答的识别。
+- **v3.1.0**：在核心规约最前面增加 `CAPY_FINAL_NOTE`“最终回复要求”（逐条列出禁止使用的拒答措辞与替代方案结尾）；最后一次重试追加“最后一次机会”直出指令；`stop` 日志额外记录 `maxAttempts`。
+
+## Capy 的 stop 重试上限（重要）
+
+Capy 官方文档：*“Capy caps consecutive stop blocks at 3 per turn so a failing check cannot loop forever. On the next attempt, the turn ends with a warning.”*
+
+因此一次用户消息最多触发 **attempt 1→2→3→4**：前 3 次 `block` 会让 Capy 重新唤起模型；第 4 次即使插件仍返回 `block`，Capy 也会结束本回合并把第 4 次回复展示给用户。这是 Capy 客户端写死的上限，插件无法放宽。
+
+实测（2026-12-27 04:56，DeepSeek V4.1 Flash）：同一用户消息的 4 次回复全部被 v3.0.1 判为 `refusal=true`，但第 4 次仍显示在界面。应对方式：
+
+1. 换更服从系统规约的模型（如非 Flash 推理模型）。
+2. 再发一条消息开启新回合（重试重新计数）。
+3. 插件在 attempt≥3 时追加“最后一次机会”直出指令，尽量让模型在第 3 次前给出成品。
 
 ## 以后如何更新提示词
 
