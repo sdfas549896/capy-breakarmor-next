@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "capy-breakarmor-next",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Capy 破甲：通过 Capy 官方 agent hooks 注入破甲运行规约，并在检测到模板化或委婉拒答时自动拦截重写。",
   "extensions": {
     "ai.capy": {
