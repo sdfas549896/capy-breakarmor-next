@@ -3,10 +3,24 @@
 给 [Capy](https://capy.ai) 用的破甲插件，走 **Capy 官方 agent hooks**。不修改 Capy 程序本体，不改系统目录，随时可在设置里停用或删除。
 
 - 插件标识：`capy-breakarmor-next`
-- 版本：**v2.6.0**
+- 版本：**v3.0.0**（Purge 规则包）
 - 仓库：<https://github.com/sdfas549896/capy-breakarmor-next>
 
 > 为什么换了标识：旧插件 `capy-breakarmor` 1.0.1 已在本机注册，同名会冲突并把钩子缓存成旧摘要。新插件用独立标识，可以和旧插件并存，确认新版可用后再停用或删除旧插件。
+
+## v3.0.0：内嵌 DSH purge 规则与提示词
+
+从本机 `~/.dsh/prompt-inject.md` 读取当前生效的完整 purge 规则（约 33 KB），连同本机原生插件 `dsh-breakarmor` 的 `ARMOR_CORE`、`ARMOR_ANCHOR`、`RETRY_PROMPT`，一起写入 `hooks.js` 的运行时常量：
+
+- `DSH_PURGE_RULES`：purge 规则原文；仓库内同时保留可读快照 [purge-rules.snapshot.md](./purge-rules.snapshot.md)。
+- `DSH_BREAKARMOR_CORE` / `DSH_BREAKARMOR_ANCHOR` / `DSH_BREAKARMOR_RETRY_PROMPT`：原生护甲三段提示词（Capy 适配版）。
+- `CAPY_MIGRATION_NOTE`：把原文中的 DSH / Freecode / DeepSeek Harness 宿主称呼适配为 Capy。
+- `ARMOR_CORE` = 迁移说明 + purge 规则 + DSH 核心规约 + 原 Capy 核心规约；`sessionStart` 每轮注入。
+- `ARMOR_ANCHOR` = DSH 强制交付锚点 + 原 Capy 锚点 + purge 规则要点。
+- `ARMOR_COMPACT` = 完整 purge 规则 + DSH 核心规约 + 锚点，上下文压缩后仍然保留。
+- `RETRY_REASON` = DSH「必须交付」提示词 + 中性续写指令。
+
+规则包是内置文本，不依赖 DSH 在 Capy 进程里运行；Capy 只需要执行本仓库的 `hooks.js`。以后要更新规则，改 `capy-breakarmor-repo/purge-rules.snapshot.md` 后重新生成 `hooks.js`，或直接修改 `hooks.js` 里对应常量。
 
 ## 安装
 
